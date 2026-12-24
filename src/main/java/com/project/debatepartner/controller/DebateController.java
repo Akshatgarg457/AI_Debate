@@ -5,7 +5,9 @@ import com.project.debatepartner.repository.AIDebateRepository;
 import com.project.debatepartner.service.GeminiService;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.HashMap;
 import java.util.List;
@@ -157,7 +159,7 @@ public class DebateController {
         return aiDebateRepository.save(debate);
     }
 
-    @PostMapping("/saveDebate")
+    @PostMapping(value = "/saveDebate", consumes = "application/x-www-form-urlencoded")
     public String saveDebate(
             @RequestParam String username,
             @RequestParam String topic,
@@ -210,6 +212,63 @@ public class DebateController {
 
         aiDebateRepository.save(debate);
 
+        return "Saved";
+    }
+
+    public record SavedMessage(String sender, String content) {}
+
+    public record SaveTranscriptRequest(
+            String username,
+            String topic,
+            String stance,
+            List<SavedMessage> messages) {}
+
+    @PostMapping(value = "/saveDebate", consumes = "application/json")
+    public String saveTranscript(@RequestBody SaveTranscriptRequest request) {
+        if (request == null || request.username() == null || request.username().isBlank()
+                || request.topic() == null || request.topic().isBlank()
+                || request.messages() == null || request.messages().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debate transcript is required.");
+        }
+
+        AIDebate debate = new AIDebate();
+        debate.setUsername(request.username().trim());
+        debate.setTopic(request.topic().trim());
+        debate.setUserStance("against".equalsIgnoreCase(request.stance()) ? "AGAINST" : "FOR");
+
+        String pendingUser = null;
+        String lastUser = null;
+        String lastAi = null;
+
+        for (SavedMessage message : request.messages()) {
+            if (message == null || message.content() == null || message.content().isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid transcript message.");
+            }
+            if ("USER".equals(message.sender())) {
+                pendingUser = message.content();
+            } else if ("AI".equals(message.sender()) && pendingUser != null) {
+                lastUser = pendingUser;
+                lastAi = message.content();
+                pendingUser = null;
+            } else {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid transcript order.");
+            }
+            debate.addMessage(message.sender(), message.content());
+        }
+
+        if (lastUser == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A completed debate round is required.");
+        }
+
+        if (lastUser.length() > lastAi.length()) {
+            debate.completeDebate("User", "User won based on argument length.", null, null);
+        } else if (lastAi.length() > lastUser.length()) {
+            debate.completeDebate("AI", "AI won based on argument length.", null, null);
+        } else {
+            debate.completeDebate("DRAW", "Both arguments had equal length.", null, null);
+        }
+
+        aiDebateRepository.save(debate);
         return "Saved";
     }
 

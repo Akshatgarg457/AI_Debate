@@ -260,7 +260,7 @@ function renderDetails(debate) {
                         <div class="message-sender">
                             ${isUser
                                 ? "You"
-                                : "Gemini"}
+                                : "AI Response"}
                         </div>
 
                         <div class="message-text">

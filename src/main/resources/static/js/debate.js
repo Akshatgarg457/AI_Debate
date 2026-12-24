@@ -5,6 +5,9 @@ let stance  = params.get("stance") || "for";
 
 let lastUserArg  = "";
 let lastAiArg    = "";
+const transcript = [];
+let replyPending = false;
+let savingDebate = false;
 let debateEnded  = false;
 let voiceEnabled = true;
 
@@ -45,15 +48,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
 // ── Send Argument ──
 function sendArgument() {
-    if (debateEnded) {
+    if (debateEnded || savingDebate) {
         alert("Debate already ended!");
         return;
     }
+    if (replyPending) return;
     const input = document.getElementById("argumentInput");
     const userText = input.value.trim();
     if (!userText) return;
 
-    lastUserArg = userText;
+    transcript.push({sender: "USER", content: userText});
     appendBubble("You: " + userText, "bubble-user");
     input.value = "";
 
@@ -61,6 +65,8 @@ function sendArgument() {
         appendBubble("Opponent: " + userText, "bubble-opponent");
         return;
     }
+
+    replyPending = true;
 
     // AI typing indicator
     const loadingId = "loading-" + Date.now();
@@ -77,16 +83,27 @@ function sendArgument() {
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({argument: userText, topic: topic, stance: stance})
     })
-    .then(res => res.text())
+    .then(res => {
+        if (!res.ok) throw new Error("AI response failed");
+        return res.text();
+    })
     .then(data => {
+        if (!data || data.startsWith("AI failed to respond.")) {
+            throw new Error("AI response unavailable");
+        }
         document.getElementById(loadingId)?.remove();
+        lastUserArg = userText;
         lastAiArg = data;
+        transcript.push({sender: "AI", content: data});
         appendBubble("🤖 AI: " + data, "bubble-opponent");
         speakText(data);
     })
     .catch(() => {
         document.getElementById(loadingId)?.remove();
         appendBubble("🤖 AI: Error communicating with server.", "bubble-opponent");
+    })
+    .finally(() => {
+        replyPending = false;
     });
 }
 
@@ -100,7 +117,8 @@ function appendBubble(text, className) {
 }
 
 // ── End Debate ──
-function endDebate() {
+async function endDebate() {
+    if (savingDebate) return;
     if (debateEnded) {
         alert("Debate already ended!");
         return;
@@ -109,15 +127,35 @@ function endDebate() {
         alert("Complete at least one round first!");
         return;
     }
+    if (replyPending) {
+        alert("Wait for the AI response before ending the debate.");
+        return;
+    }
+    const endBtn = document.getElementById("endBtn");
+    if (endBtn) endBtn.disabled = true;
+    savingDebate = true;
+
+    try {
+        await saveDebate();
+    } catch (error) {
+        console.error("Unable to save debate:", error);
+        alert("The debate could not be saved. Please try ending it again.");
+        if (endBtn) endBtn.disabled = false;
+        savingDebate = false;
+        return;
+    }
     debateEnded = true;
 
     let winner, reason;
     if (lastUserArg.length > lastAiArg.length) {
         winner = "You 🥇";
         reason = "Your argument was longer and more detailed.";
-    } else {
+    } else if (lastAiArg.length > lastUserArg.length) {
         winner = "AI 🤖";
         reason = "AI argument was longer and more detailed.";
+    } else {
+        winner = "Draw";
+        reason = "Both arguments were the same length.";
     }
 
     // Update header status
@@ -131,7 +169,6 @@ function endDebate() {
     const argInput = document.getElementById("argumentInput");
     const sendBtn = document.getElementById("sendBtn");
     const micBtn = document.getElementById("micBtn");
-    const endBtn = document.getElementById("endBtn");
 
     if (argInput) argInput.disabled = true;
     if (sendBtn) sendBtn.disabled = true;
@@ -146,16 +183,16 @@ function endDebate() {
     localStorage.setItem("lastReason", reason);
     localStorage.setItem("lastTopic",  topic);
 
-    saveDebate();
 }
 
-function saveDebate() {
+async function saveDebate() {
     const user = localStorage.getItem("username") || "Guest";
-    fetch("/saveDebate", {
+    const response = await fetch("/saveDebate", {
         method: "POST",
-        headers: {"Content-Type": "application/x-www-form-urlencoded"},
-        body: `username=${encodeURIComponent(user)}&topic=${encodeURIComponent(topic)}&userArgument=${encodeURIComponent(lastUserArg)}&aiArgument=${encodeURIComponent(lastAiArg)}`
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({username: user, topic, stance, messages: transcript})
     });
+    if (!response.ok) throw new Error(`Save failed: ${response.status}`);
 }
 
 // ── Voice TTS ──
