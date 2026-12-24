@@ -21,6 +21,7 @@
             <input type="text" id="question" placeholder="Security Question" readonly style="display:none;">
             <input type="text" id="answer" placeholder="Answer" style="display:none;">
             <input type="button" id="verifyBtn" value="Verify" onclick="verifyAnswer()" style="display:none;">
+            <p id="resetMessage" role="status" aria-live="polite" style="display:none;"></p>
 
             <!-- STEP 3 -->
             <form action="/reset-password" method="post" id="resetForm" style="display:none;">

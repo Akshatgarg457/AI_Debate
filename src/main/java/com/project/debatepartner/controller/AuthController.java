@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.*;
 import com.project.debatepartner.model.User;
 import com.project.debatepartner.repository.UserRepository;
 
+import java.util.Map;
+
 @Controller
 public class AuthController {
 
@@ -96,6 +98,21 @@ public class AuthController {
     }
 
 
+    @PostMapping("/verify-security-answer")
+    @ResponseBody
+    public Map<String, Boolean> verifySecurityAnswer(
+            @RequestParam String username,
+            @RequestParam String answer) {
+
+        User user = userRepository.findByUsername(username);
+        boolean verified = user != null
+                && user.getAnswer() != null
+                && user.getAnswer().trim().equalsIgnoreCase(answer.trim());
+
+        return Map.of("verified", verified);
+    }
+
+
     @PostMapping("/reset-password")
     public String resetPassword(
             @RequestParam String username,
@@ -110,8 +127,10 @@ public class AuthController {
             return "redirect:/forget?error=user";
         }
 
-        if (!user.getSecurityQ().equals(securityQ)
-                || !user.getAnswer().equals(answer.toLowerCase())) {
+        if (user.getSecurityQ() == null
+                || !user.getSecurityQ().equals(securityQ)
+                || user.getAnswer() == null
+                || !user.getAnswer().trim().equalsIgnoreCase(answer.trim())) {
 
             return "redirect:/forget?error=answer";
         }
