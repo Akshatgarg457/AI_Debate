@@ -109,7 +109,7 @@ function verifyAnswer() {
             document.getElementById("hiddenUsername").value = submittedUser;
             document.getElementById("hiddenQ").value = currentQuestion;
             document.getElementById("hiddenAnswer").value = answer;
-            resetForm.style.display = "block";
+            resetForm.style.display = "flex";
             message.textContent = "Answer verified. You can now choose a new password.";
         })
         .catch(err => {

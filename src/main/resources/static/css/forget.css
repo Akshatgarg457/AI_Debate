@@ -1,180 +1,185 @@
 @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap");
 
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:"Poppins",sans-serif;
+@property --a {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
 }
 
-body{
-display:flex;
-justify-content:center;
-align-items:center;
-min-height:100vh;
-background:#252432;
+:root {
+    color-scheme: dark;
+    font-family: "Poppins", sans-serif;
+    background: #252432;
+    color: #f7f7fb;
 }
 
-/* animation variable */
-@property --a{
-syntax:"<angle>";
-inherits:false;
-initial-value:0deg;
+* {
+    box-sizing: border-box;
 }
 
-/* MAIN BOX */
-.box{
-position:relative;
-width:600px;
-height:500px;
-
-background:repeating-conic-gradient(
-from var(--a),
-#ff2770 0%,
-#ff2770 5%,
-transparent 5%,
-transparent 40%,
-#ff2770 50%
-);
-
-filter:drop-shadow(0 15px 50px #000);
-animation:rotating 4s linear infinite;
-border-radius:20px;
-
-display:flex;
-justify-content:center;
-align-items:center;
-
-transition:0.5s;
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 24px;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse at top, #353346 0%, #252432 58%);
 }
 
-/* expand for more fields */
-.box:hover{
-height:650px;
+.box {
+    --a: 0deg;
+    position: relative;
+    isolation: isolate;
+    width: min(100%, 560px);
+    padding: 5px;
+    border-radius: 22px;
+    background: conic-gradient(from var(--a), #ff2770, #45f3ff, #ff2770);
+    box-shadow: 0 18px 55px rgb(0 0 0 / 38%);
+    animation: rotate-border 8s linear infinite;
 }
 
-/* animation */
-@keyframes rotating{
-0%{ --a:0deg; }
-100%{ --a:360deg; }
+.box::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    content: "";
+    filter: blur(20px);
+    opacity: 0.35;
 }
 
-/* glow layer */
-.box::before{
-content:"";
-position:absolute;
-width:100%;
-height:100%;
-
-background:repeating-conic-gradient(
-from var(--a),
-#45f3ff 0%,
-#45f3ff 5%,
-transparent 5%,
-transparent 40%,
-#45f3ff 50%
-);
-
-filter:drop-shadow(0 15px 50px #000);
-border-radius:20px;
-
-animation:rotating 4s linear infinite;
-animation-delay:-1s;
+.login {
+    position: relative;
+    padding: clamp(24px, 6vw, 42px);
+    border: 1px solid rgb(255 255 255 / 9%);
+    border-radius: 17px;
+    background: #2d2d39;
+    box-shadow: inset 0 8px 22px rgb(0 0 0 / 24%);
 }
 
-/* inner bg */
-.box::after{
-content:"";
-position:absolute;
-inset:4px;
-background:#2d2d39;
-border-radius:15px;
-border:8px solid #25252b;
+.loginBx {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: min(100%, 410px);
+    margin-inline: auto;
 }
 
-/* CONTAINER */
-.login{
-position:absolute;
-inset:50px;
-
-display:flex;
-justify-content:center;
-align-items:center;
-flex-direction:column;
-
-border-radius:10px;
-background:rgba(0,0,0,0.25);
-
-z-index:1000;
-
-box-shadow:inset 0 10px 20px rgba(0,0,0,0.5);
-
-color:#fff;
+.loginBx h2 {
+    margin: 0 0 10px;
+    text-align: center;
+    font-size: clamp(1.2rem, 4vw, 1.55rem);
+    letter-spacing: 0.08em;
 }
 
-/* FORM BOX */
-.loginBx{
-display:flex;
-flex-direction:column;
-gap:14px;
-width:90%;
+.loginBx input {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 18px;
+    border: 1px solid rgb(255 255 255 / 55%);
+    border-radius: 999px;
+    outline: none;
+    background: rgb(0 0 0 / 16%);
+    color: #fff;
+    font: inherit;
+    font-size: 0.95rem;
+    transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
 }
 
-/* heading */
-.loginBx h2{
-text-align:center;
-letter-spacing:2px;
-margin-bottom:10px;
+.loginBx input::placeholder {
+    color: rgb(255 255 255 / 68%);
 }
 
-/* inputs */
-.loginBx input{
-width:100%;
-padding:10px 20px;
-font-size:1em;
-color:#fff;
-
-background:rgba(0,0,0,0.15);
-border:2px solid #fff;
-border-radius:30px;
-outline:none;
+.loginBx input[readonly] {
+    color: rgb(255 255 255 / 78%);
+    cursor: default;
 }
 
-/* readonly */
-.loginBx input[readonly]{
-opacity:0.7;
+.loginBx input:focus-visible {
+    border-color: #45f3ff;
+    box-shadow: 0 0 0 3px rgb(69 243 255 / 20%);
 }
 
-/* focus effect */
-.loginBx input:focus{
-border-color:#45f3ff;
-box-shadow:0 0 10px #45f3ff;
+.loginBx input[type="button"],
+.loginBx input[type="submit"] {
+    border-color: transparent;
+    background: #45f3ff;
+    color: #11131b;
+    font-weight: 600;
+    cursor: pointer;
 }
 
-/* buttons */
-.loginBx input[type="button"]{
-background:#45f3ff;
-border:none;
-color:#111;
-font-weight:600;
-cursor:pointer;
-transition:0.4s;
+.loginBx input[type="button"]:hover,
+.loginBx input[type="submit"]:hover {
+    background: #83f7ff;
+    box-shadow: 0 0 20px rgb(69 243 255 / 25%);
 }
 
-.loginBx input[type="button"]:hover{
-box-shadow:
-0 0 10px #45f3ff,
-0 0 40px #45f3ff;
+.loginBx input[type="button"]:disabled,
+.loginBx input[type="submit"]:disabled {
+    opacity: 0.65;
+    cursor: wait;
 }
 
-/* links */
-.group{
-margin-top:10px;
-text-align:center;
+#resetForm {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
 }
 
-.group a{
-color:#ff2770;
-text-decoration:none;
-font-weight:600;
+#resetMessage {
+    margin: 0;
+    padding-inline: 8px;
+    color: #b9faff;
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.group {
+    margin-top: 8px;
+    text-align: center;
+}
+
+.group a {
+    color: #ff80a9;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.group a:hover,
+.group a:focus-visible {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+@keyframes rotate-border {
+    to { --a: 360deg; }
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 16px;
+    }
+
+    .login {
+        padding: 26px 18px;
+    }
+
+    .loginBx {
+        gap: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
